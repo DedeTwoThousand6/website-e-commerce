@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KlikMart | Toko Online</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="main-header">
+        <nav class="navbar container">
+            <h1 class="logo"><a href="/" style="text-decoration: none; color: inherit;">KlikMart</a></h1>
+            
+            <form action="/search" class="search-container">
+                <input type="text" name="q" placeholder="Cari di KlikMart...">
+                <button type="submit">🔍</button>
+            </form>
+
+            <div class="nav-right">
+                <a href="/orders" class="nav-item">📦 Pesanan</a>
+                <a href="/cart" class="nav-cart">
+                    <span class="cart-icon">🛒</span>
+                    <span class="cart-badge" id="cart-count">0</span>
+                </a>
+            <div class="user-profile">
+                    <a href="/profile" style="text-decoration: none; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <div style="width: 35px; height: 35px; background: #03ac0e; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;">
+             BS
+            </div>
+            <span style="color: #333; font-weight: 600; font-size: 14px;">Budi</span>
+                </a>
+            </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="content-wrapper container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="main-footer">
+        <div class="container" style="text-align: center; padding: 20px 0; border-top: 1px solid #eee; margin-top: 40px;">
+            <p>&copy; 2026 KlikMart</p>
+        </div>
+    </footer>
+
+    <script>
+// 1. Fungsi Tambah Ke Keranjang dengan pendeteksi Qty Otomatis
+function tambahKeKeranjang(id, nama, harga, gambar) {
+    let keranjang = JSON.parse(localStorage.getItem('klikmart_cart')) || [];
+    
+    // Gunakan currentTarget agar tetap mengacu pada element button
+    const button = event.currentTarget;
+    const card = button.closest('.product-card');
+    const inputQty = card ? card.querySelector('.qty-input') : null;
+    const jumlahBaru = inputQty ? parseInt(inputQty.value) : 1;
+
+    let itemAda = keranjang.find(item => item.id === id);
+
+    if (itemAda) {
+        itemAda.jumlah += jumlahBaru;
+    } else {
+        keranjang.push({ 
+            id: id, 
+            nama: nama, 
+            harga: harga, 
+            gambar: gambar, 
+            jumlah: jumlahBaru 
+        });
+    }
+
+    localStorage.setItem('klikmart_cart', JSON.stringify(keranjang));
+    
+    // PANGGIL UPDATE BADGE
+    updateBadge(); 
+
+    if (inputQty) inputQty.value = 1;
+}
+
+// 2. Fungsi Update Angka Badge (WAJIB ADA)
+function updateBadge() {
+    let keranjang = JSON.parse(localStorage.getItem('klikmart_cart')) || [];
+    // Menghitung total quantity semua barang
+    let total = keranjang.reduce((acc, item) => acc + item.jumlah, 0);
+    
+    let badge = document.getElementById('cart-count');
+    if (badge) {
+        badge.innerText = total;
+        // Sembunyikan kalau nol, tampilkan kalau ada isinya
+        badge.style.display = total > 0 ? 'flex' : 'none';
+    }
+}
+
+// 3. Pastikan badge update setiap kali ganti halaman/refresh
+document.addEventListener('DOMContentLoaded', updateBadge);
+
+// 4. Tambahan: Fungsi buat tombol +/- di halaman produk agar jalan
+function ubahAngka(btn, change) {
+    const container = btn.closest('.qty-container');
+    const input = container.querySelector('.qty-input');
+    let val = parseInt(input.value) + change;
+    if (val < 1) val = 1; 
+    input.value = val;
+}
+
+function beliLangsung(id, nama, harga, gambar) {
+    // 1. Ambil Qty
+    const button = event.currentTarget;
+    const card = button.closest('.product-card');
+    const inputQty = card ? card.querySelector('.qty-input') : null;
+    const jumlahBaru = inputQty ? parseInt(inputQty.value) : 1;
+
+    // 2. Simpan di tempat "Parkir" sementara (BUKAN di keranjang utama)
+    let itemBeli = [{ id, nama, harga, gambar, jumlah: jumlahBaru }];
+    localStorage.setItem('beli_langsung_temp', JSON.stringify(itemBeli));
+
+    // 3. Kasih tanda ke Checkout kalau ini adalah "Beli Langsung"
+    sessionStorage.setItem('mode_checkout', 'langsung');
+
+    // 4. Terbang ke Checkout tanpa ganggu isi keranjang (badge tetep aman)
+    window.location.href = "/checkout";
+}
+</script>
+</body>
+</html>

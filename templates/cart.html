@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    :root { --tk-green: #03ac0e; --tk-red: #ef144a; }
+    
+    .cart-container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
+    .cart-wrapper { display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 25px; align-items: start; }
+    .card { background: white; border-radius: 15px; border: 1px solid #e0e0e0; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+    
+    .cart-product-item { display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid #f0f0f0; transition: 0.2s; }
+    .cart-product-item:last-child { border-bottom: none; }
+    
+    /* --- STYLE TOMBOL KOTAK TERPISAH (SAMA KAYAK BERANDA) --- */
+    .qty-container {
+        display: flex;
+        align-items: center;
+        gap: 6px; /* Kasih jarak antar elemen biar kotak-kotaknya keliatan terpisah */
+    }
+
+    .qty-btn-square {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--tk-green);
+        background: white;
+        color: var(--tk-green);
+        border-radius: 6px; /* Sudut kotak sedikit tumpul biar gak tajam */
+        cursor: pointer;
+        font-weight: 800;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+    }
+
+    .qty-btn-square:hover {
+        background: var(--tk-green);
+        color: white;
+    }
+
+    .qty-display-box {
+        min-width: 38px;
+        height: 32px;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        color: #333;
+    }
+    /* ------------------------------------------------------ */
+
+    .btn-checkout {
+        width: 100%; background: var(--tk-green); color: white; border: none; 
+        padding: 15px; border-radius: 12px; font-weight: 700; font-size: 16px; 
+        cursor: pointer; transition: 0.3s; margin-top: 15px;
+    }
+    .btn-checkout:hover { background: #028a0b; transform: translateY(-2px); }
+
+ /* Efek Hover Khusus Tombol Mulai Belanja */
+    .btn-mulai-belanja {
+        display: inline-block; 
+        padding: 15px 40px; 
+        background: #03ac0e; 
+        /* TAMBAHIN INI BIAR TULISAN GAK ILANG-ILANGAN */
+        color: #ffffff !important; 
+        text-decoration: none !important; 
+        border-radius: 12px; 
+        font-weight: 800; 
+        font-size: 16px; 
+        min-width: 150px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .btn-mulai-belanja:hover {
+        background: #028a0b;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(3, 172, 14, 0.4);
+        /* PASTIIN TETEP PUTIH PAS DI-HOVER */
+        color: #ffffff !important;
+    }
+
+</style>
+
+<div class="cart-container">
+    <a href="/" style="text-decoration: none; color: #666; font-size: 14px; display: inline-flex; align-items: center; gap: 5px; margin-bottom: 25px;">
+        <span style="font-size: 18px;">‹</span> Kembali ke Beranda
+    </a>
+
+    <h2 style="font-weight: 800; margin-bottom: 25px;">Keranjang Belanja</h2>
+
+    <div class="cart-wrapper">
+        <div class="card" id="cart-list"></div>
+
+        <div class="card" style="position: sticky; top: 20px;">
+            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px;">Ringkasan Belanja</h3>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; color: #666;">
+                <span>Total Harga (<span id="count-items">0</span> barang)</span>
+                <span id="total-harga" style="font-weight: 600; color: #333;">Rp 0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 20px; border-top: 2px dashed #eee;">
+                <span style="font-weight: 700; font-size: 16px;">Total Tagihan</span>
+                <span id="total-tagihan" style="font-weight: 800; font-size: 22px; color: var(--tk-green);">Rp 0</span>
+            </div>
+            <button onclick="prosesCheckout()" class="btn-checkout">Beli Sekarang</button>
+            <button onclick="kosongkanKeranjang()" style="width: 100%; background: none; color: var(--tk-red); border: none; margin-top: 15px; cursor: pointer; font-size: 13px; font-weight: 600;">🗑️ Hapus Semua Item</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function renderCart() {
+    const listContainer = document.getElementById('cart-list');
+    let keranjang = JSON.parse(localStorage.getItem('klikmart_cart')) || [];
+    
+if (keranjang.length === 0) {
+        listContainer.innerHTML = `
+            <div style="text-align: center; padding: 80px 20px;">
+                <div style="font-size: 80px; margin-bottom: 20px; opacity: 0.1;">🛒</div>
+                <h3 style="margin-bottom: 10px; color: #333; font-weight: 800;">Keranjangmu masih kosong</h3>
+            </div>`;
+        updateSummary(0, 0);
+        return;
+    }
+
+    let html = "";
+    let totalBiaya = 0;
+    let totalBarang = 0;
+
+    keranjang.forEach((item, index) => {
+        let harga = parseFloat(item.harga) || 0;
+        let subtotal = harga * item.jumlah;
+        totalBiaya += subtotal;
+        totalBarang += item.jumlah;
+
+        html += `
+            <div class="cart-product-item">
+                <img src="/static/img/${item.gambar}" style="width: 90px; height: 90px; object-fit: contain; border: 1px solid #eee; border-radius: 10px;">
+                <div style="flex: 1;">
+                    <h4 style="margin: 0; font-size: 16px;">${item.nama}</h4>
+                    <p style="margin: 5px 0 15px; color: var(--tk-green); font-weight: 700;">Rp ${harga.toLocaleString("id-ID")}</p>
+                    
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div class="qty-container">
+                            <button class="qty-btn-square" onclick="ubahJumlah(${index}, -1)">-</button>
+                            <div class="qty-display-box">${item.jumlah}</div>
+                            <button class="qty-btn-square" onclick="ubahJumlah(${index}, 1)">+</button>
+                        </div>
+                        <button onclick="hapusItem(${index})" style="background:none; border:none; color:#ff4d4f; cursor:pointer; font-size: 13px; font-weight: 600;">Hapus</button>
+                    </div>
+                </div>
+                <div style="text-align: right; min-width: 120px;">
+                    <p style="margin: 0; font-size: 12px; color: #999;">Subtotal</p>
+                    <p style="margin: 0; font-weight: 800; font-size: 16px;">Rp ${subtotal.toLocaleString("id-ID")}</p>
+                </div>
+            </div>`;
+    });
+
+    listContainer.innerHTML = html;
+    updateSummary(totalBiaya, totalBarang);
+}
+
+// ... (sisanya fungsi JS lu yang sudah oke tidak ada perubahan) ...
+function updateSummary(total, jumlah) {
+    document.getElementById('total-harga').innerText = "Rp " + total.toLocaleString('id-ID');
+    document.getElementById('total-tagihan').innerText = "Rp " + total.toLocaleString('id-ID');
+    document.getElementById('count-items').innerText = jumlah;
+}
+
+function ubahJumlah(index, delta) {
+    let keranjang = JSON.parse(localStorage.getItem('klikmart_cart'));
+    keranjang[index].jumlah += delta;
+    if (keranjang[index].jumlah < 1) keranjang[index].jumlah = 1;
+    localStorage.setItem('klikmart_cart', JSON.stringify(keranjang));
+    renderCart();
+    if(typeof updateBadge === 'function') updateBadge();
+}
+
+function hapusItem(index) {
+    let keranjang = JSON.parse(localStorage.getItem('klikmart_cart'));
+    keranjang.splice(index, 1);
+    localStorage.setItem('klikmart_cart', JSON.stringify(keranjang));
+    renderCart();
+    if(typeof updateBadge === 'function') updateBadge();
+}
+
+function kosongkanKeranjang() {
+    const modal = document.getElementById('confirm-modal');
+    const btnHapus = document.getElementById('btn-confirm-delete');
+    
+    // Tampilkan modal tanpa blur
+    modal.style.display = 'flex';
+
+    btnHapus.onclick = function() {
+        localStorage.removeItem('klikmart_cart'); // Menghapus data asli lu
+        renderCart(); // Update tampilan ke kondisi kosong
+        closeConfirmModal();
+        if (typeof updateBadge === 'function') updateBadge();
+    };
+}
+
+function closeConfirmModal() {
+    document.getElementById('confirm-modal').style.display = 'none';
+}
+
+function prosesCheckout() {
+    let keranjang = JSON.parse(localStorage.getItem('klikmart_cart')) || [];
+    if (keranjang.length === 0) return alert("Keranjang kosong!");
+    sessionStorage.removeItem('mode_checkout');
+    window.location.href = "/checkout";
+}
+
+document.addEventListener('DOMContentLoaded', renderCart);
+</script>
+
+<div id="confirm-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:white; padding:40px; border-radius:24px; width:90%; max-width:400px; text-align:center; box-shadow:0 15px 40px rgba(0,0,0,0.2);">
+        
+        <div style="width: 70px; height: 70px; background: #fff5f5; color: #ff4d4f; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+            <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line>
+                <line x1="14" y1="11" x2="14" y2="17"></line>
+            </svg>
+        </div>
+        
+        <h3 style="margin-bottom: 10px; font-weight: 800; font-size: 22px; color: #333;">Hapus Semua Barang?</h3>
+        <p style="color:#666; margin-bottom: 25px; line-height: 1.5; font-size: 15px;">Semua isi keranjang akan di hapus</p>
+        
+        <button id="btn-confirm-delete" style="width:100%; padding:16px; background:#03ac0e; color:white; border:none; border-radius:12px; font-weight:700; font-size: 16px; cursor:pointer; margin-bottom: 12px;">
+            Ya, Hapus Sekarang
+        </button>
+        
+        <button onclick="closeConfirmModal()" style="width:100%; background:none; border:none; color:#999; font-weight:700; cursor:pointer; font-size: 14px;">
+            Kembali ke Keranjang
+        </button>
+    </div>
+</div>
+{% endblock %}

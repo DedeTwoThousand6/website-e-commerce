@@ -1,0 +1,906 @@
+/* --- Global Variables --- */
+:root {
+    --tk-green: #03ac0e;
+    --tk-text: #212121;
+    --tk-subtext: #6d7588;
+    --tk-border: #e5e7e9;
+    --tk-bg-gray: #f3f4f5;
+    --tk-white: #ffffff;
+}
+
+/* --- Reset & Base (SCROLLBAR FORCED) --- */
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+}
+
+html {
+    width: 100%;
+    /* TRIK SAKTI: Memaksa scrollbar vertikal selalu ada di semua halaman */
+    overflow-y: scroll; 
+    /* Memastikan tidak ada pergerakan ke samping */
+    overflow-x: hidden; 
+}
+
+body { 
+    /* Gunakan 100% agar lebar konten sinkron dengan ruang sisa scrollbar */
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden; 
+    font-family: 'Open Sans', sans-serif; 
+    background: var(--tk-white); 
+    color: var(--tk-text);
+    line-height: 1.4;
+    padding-top: 110px; 
+    position: relative;
+}
+
+/* --- HEADER FIX --- */
+.main-header {
+    background: var(--tk-white);
+    box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+    position: fixed; 
+    top: 0;
+    left: 0;
+    right: 0;
+    /* Lebar otomatis mengikuti ruang sisa di antara scrollbar */
+    z-index: 9999; 
+}
+
+.container { 
+    max-width: 1200px; 
+    margin: 0 auto; 
+    padding: 0 20px; 
+    width: 100%;
+}
+
+.top-nav {
+    background: var(--tk-bg-gray);
+    padding: 8px 0;
+    font-size: 12px;
+    color: var(--tk-subtext);
+    border-bottom: 1px solid var(--tk-border);
+}
+
+.top-flex { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    gap: 20px;
+}
+
+.logo a {
+    color: var(--tk-green);
+    text-decoration: none !important; 
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.search-container {
+    flex: 1;
+    display: flex;
+    border: 1px solid var(--tk-border);
+    border-radius: 8px;
+    overflow: hidden;
+    height: 40px;
+}
+
+.search-container input {
+    width: 100%;
+    padding: 0 15px;
+    border: none;
+    outline: none;
+}
+
+.search-container button {
+    background: #f0f0f0;
+    border: none;
+    padding: 0 15px;
+    cursor: pointer;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-right a {
+    text-decoration: none !important; 
+    color: var(--tk-text);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* --- MENU KERANJANG & PROFIL --- */
+.nav-cart {
+    position: relative;
+    font-size: 22px !important;
+}
+
+.cart-badge {
+    position: absolute;
+    top: -5px;
+    right: -10px;
+    background: #ef144a;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    min-width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 15px;
+    border-left: 1px solid var(--tk-border);
+}
+
+.avatar-circle {
+    width: 32px;
+    height: 32px;
+    background: var(--tk-green);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* --- HERO & WIDGET FIX (MODIFIED) --- */
+.hero-section {
+    display: flex;
+    gap: 20px;
+    margin: 10px 0 20px 0; /* Jarak atas dirapetin biar gak kejauhan */
+    align-items: stretch;
+    flex-wrap: wrap; 
+    width: 100%;
+}
+
+.banner-main {
+    flex: 2;
+    min-width: 300px;
+    max-width: calc(66.6% - 14px); 
+    
+    /* EFEK IJO: Kita kasih lapisan hijau transparan di atas foto masjid */
+    background: linear-gradient(135deg, rgba(0, 184, 75, 0.8) 0%, rgba(3, 172, 14, 0.6) 100%), 
+                url('../img/masjid.png') no-repeat center center;
+    
+    background-size: cover; 
+    border-radius: 15px;
+    padding: 40px; 
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative; 
+    overflow: hidden;
+    border: none !important; 
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    min-height: 250px; 
+}
+
+/* Update Header Teks Utama */
+.banner-title-big {
+    font-size: 42px; /* Diperbesar agar lebih bold */
+    font-weight: 900;
+    line-height: 1; /* Rapat tapi pas untuk font besar */
+    margin: 0;
+    letter-spacing: -1px; /* Efek modern agar teks tidak renggang kaku */
+    z-index: 2;
+}
+
+/* Update Teks Ramadan */
+.text-ramadan {
+    color: #fff100 !important;
+    display: block; /* Supaya kata "Ramadan" turun ke bawah secara otomatis */
+    font-size: 48px; /* Lebih besar dari teks atasnya agar jadi fokus utama */
+    margin-top: 5px;
+    /* Shadow berlapis: stroke hijau + glow lembut agar terbaca di atas gambar masjid */
+    text-shadow: 
+        2px 2px 0px #028a0b, 
+        0px 0px 15px rgba(0,0,0,0.3); 
+}
+
+/* Tambahan: Halusin teks "Nantikan" di atasnya */
+.banner-sub {
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    opacity: 0.95;
+    z-index: 2;
+}
+
+/* Dekorasi Lingkaran Cahaya */
+.banner-main::after {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 220px;
+    height: 220px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+/* --- BIAR IDENTIK SAMA KOTAK PRODUK --- */
+
+.topup-widget {
+    flex: 1;
+    min-width: 300px;
+    max-width: calc(33.3% - 6px);
+    background: #ffffff;
+    
+    /* Standar: Garis abu-abu tipis persis kayak produk */
+    border: 1px solid var(--tk-border); 
+    border-radius: 10px; /* Samain sama .product-card lu */
+    
+    padding: 24px;
+    box-shadow: none; /* Produk lu gak pake shadow pas diem */
+    display: flex;
+    flex-direction: column;
+    
+    /* Efek transisi biar smooth pas disentuh */
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    cursor: pointer;
+}
+
+/* --- EFEK PAS DISENTUH (HOVER) --- */
+.topup-widget:hover {
+    /* Naik sedikit kayak produk */
+    transform: translateY(-8px); 
+    
+    /* Garis berubah jadi hijau KlikMart */
+    border-color: var(--tk-green); 
+    
+    /* Muncul bayangan halus biar 'pop-out' */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1); 
+}
+
+/* --- NEW PROMO STYLES (PENYEBAB NUMPUK DIPERBAIKI) --- */
+.banner-text-wrapper {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* Kasih jarak otomatis antar elemen di dalemnya */
+}
+
+.banner-sub {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 2px;
+    opacity: 0.9;
+}
+
+.banner-title-big {
+    font-size: 36px; /* Gedein dikit biar tegas */
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.text-ramadan {
+    color: #fff100 !important;
+    text-shadow: 2px 2px 0px #028a0b; /* Efek stroke/garis tepi */
+}
+
+.date-badge {
+    background: #ef144a;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 12px;
+    display: inline-block;
+    margin: 10px 0; /* Jarak atas bawah dipertegas */
+    width: fit-content;
+}
+
+.btn-banner {
+    width: fit-content;
+    margin-top: 10px !important; /* Pastikan tombol gak nempel badge */
+    padding: 12px 25px;
+    border-radius: 8px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    background: white;
+    color: var(--tk-green);
+    transition: 0.2s;
+}
+
+/* --- TEMPEL DI BARIS PALING AKHIR (SETELAH .banner-maskot) --- */
+/* 1. Jangkauan pas & Jeda pas */
+@keyframes shimmer {
+    0% { 
+        transform: translateX(-150%) skewX(-25deg); 
+    }
+    /* Cahaya nyapu dari ujung ke ujung dalam 3 detik pertama */
+    35% { 
+        transform: translateX(450%) skewX(-25deg); 
+    }
+    /* Sisa waktu buat istirahat (jeda) */
+    100% { 
+        transform: translateX(450%) skewX(-25deg); 
+    }
+}
+
+.banner-main::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 280px; /* Diperlebar lagi biar cakupan cahayanya mantap */
+    height: 100%;
+    /* Putihnya gua naikin ke 0.5 (50%) biar kelihatan "nge-glow" */
+    background: linear-gradient(
+        to right, 
+        transparent 0%, 
+        rgba(255, 255, 255, 0.5) 50%, 
+        transparent 100%
+    );
+    /* Durasi 7 detik: 3 detik gerak, 4 detik jeda */
+    animation: shimmer 7s infinite ease-in-out;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* 2. Efek Pulse: Bikin teks Ramadan lu "napas" */
+@keyframes pulseText {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.05); filter: brightness(1.25); }
+}
+
+.text-ramadan {
+    display: inline-block; /* Wajib ada biar animasinya ngefek */
+    animation: pulseText 2s infinite ease-in-out;
+}
+
+/* 3. Efek Glow: Bikin badge tanggal merah nyala-nyala */
+@keyframes glowBadge {
+    from { box-shadow: 0 0 5px rgba(239, 20, 74, 0.4); }
+    to { box-shadow: 0 0 15px rgba(239, 20, 74, 0.9); }
+}
+
+.date-badge {
+    animation: glowBadge 1.5s infinite alternate;
+}
+
+/* --- KUNCI WARNA & HAPUS GARIS BAWAH --- */
+.container a, 
+.container a:visited, 
+.container a:hover, 
+.container a:active,
+.hero-section a,
+.hero-section a:visited {
+    text-decoration: none !important; 
+    border-bottom: none !important;  
+    color: var(--tk-green) !important; 
+    font-weight: 700;
+    outline: none !important;
+}
+
+/* --- TOPUP WIDGET SPACING --- */
+/* --- FIX TOP UP AGAR TIDAK DEMPET & RAPIH --- */
+
+.widget-tabs {
+    display: flex;
+    /* Kita kasih jarak antar menu 30px supaya tidak dempet */
+    gap: 68px; 
+    border-bottom: 1px solid #f0f0f0;
+    /* Tambah padding bawah agar teks punya ruang sebelum garis abu-abu */
+    padding-bottom: 12px; 
+    margin-bottom: 25px;
+}
+
+.widget-tabs span {
+    font-size: 14px;
+    /* Tulisan dibuat tebal sesuai request */
+    font-weight: 700; 
+    color: #6d7588;
+    cursor: pointer;
+    position: relative;
+    padding: 0 2px;
+    transition: all 0.2s ease;
+}
+
+.widget-tabs span.active {
+    color: #03ac0e;
+    /* Pastikan tidak ada border-bottom bawaan yang bikin dobel */
+    border-bottom: none !important; 
+}
+
+/* Perbaikan Garis Kuning agar presisi dan tidak dempet */
+.widget-tabs span.active::after {
+    content: "";
+    position: absolute;
+    /* Posisi diturunkan agar tepat menutup garis abu-abu header */
+    bottom: -13px; 
+    left: 0;
+    width: 100%;
+    height: 4px; 
+    background: #03ac0e; /* Kuning Ramadan */
+    border-radius: 4px 4px 0 0;
+    z-index: 2;
+}
+
+.topup-widget input {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 12px; 
+    border: 1px solid #e5e7e9;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fafafa; /* Background input sedikit abu biar bersih */
+}
+
+.topup-widget input:focus {
+    background: #ffffff;
+    border-color: #03ac0e;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(3, 172, 14, 0.1);
+}
+
+.topup-widget button {
+    width: 100%;
+    padding: 12px;
+    /* Hijau solid tanpa gradasi berlebihan agar modern */
+    background: #03ac0e;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.topup-widget button:hover {
+    background: #028a0b;
+    transform: translateY(-1px);
+}
+
+/* --- CATEGORY STRIP (FIXED SPACING) --- */
+.category-strip {
+    display: flex;
+    gap: 12px;           /* Tambah jarak antar kotak kategori */
+    margin: 15px 0 25px 0; /* Jarak atas bawah yang seimbang */
+    overflow-x: auto;    /* Bisa di-scroll ke samping kalau penuh */
+    padding: 10px 5px;   /* Ruang napas di dalam strip */
+    width: 100%;
+    scrollbar-width: none; /* Sembunyikan scrollbar di Firefox */
+}
+
+.category-strip::-webkit-scrollbar {
+    display: none;       /* Sembunyikan scrollbar di Chrome/Edge */
+}
+
+.cat-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;            /* Jarak antara emoji dan teks */
+    padding: 10px 18px;  /* Bikin pill sedikit lebih gemuk/lega */
+    border: 1px solid var(--tk-border);
+    border-radius: 25px; /* Lebih membulat ala modern UI */
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02); /* Bayangan super tipis */
+}
+
+/* Efek Hover & Active biar lebih responsif */
+.cat-pill:hover {
+    border-color: var(--tk-green);
+    color: var(--tk-green);
+    background: #f0fdf2;
+    transform: translateY(-2px); /* Naik dikit pas di-hover */
+}
+
+.cat-pill.active {
+    background: var(--tk-green) !important;
+    color: white !important;
+    border-color: var(--tk-green);
+}
+
+/* --- PRODUCT GRID --- */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 15px;
+}
+
+.product-card {
+    background: var(--tk-white);
+    border: 1px solid var(--tk-border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-img-wrapper {
+    height: 180px;
+    background: #f7f8f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.p-info {
+    padding: 12px;
+}
+
+.p-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.p-price {
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.btn-buy-now {
+    width: 100%;
+    height: 35px;
+    background: var(--tk-green);
+    border: none;
+    color: white;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.main-footer {
+    margin-top: 50px;
+    padding: 30px 0;
+    border-top: 1px solid var(--tk-border);
+    text-align: center;
+    color: var(--tk-subtext);
+}
+
+/* --- HALAMAN KERANJANG (STABIL) --- */
+.cart-main-wrapper {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.cart-left-content {
+    flex: 2;
+    background: #ffffff;
+    border: 1px solid var(--tk-border);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.cart-right-sidebar {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid var(--tk-border);
+    border-radius: 12px;
+    padding: 20px;
+    position: sticky;
+    top: 140px; 
+}
+
+.cart-product-item {
+    display: flex;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.cart-product-item:last-child {
+    border-bottom: none;
+}
+
+.cart-product-img {
+    width: 80px;
+    height: 80px;
+    background: var(--tk-bg-gray);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-checkout-primary {
+    width: 100%;
+    background: var(--tk-green);
+    color: white;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-checkout-primary:hover {
+    background: #028a0b;
+}
+
+/* --- ANIMASI & EFEK INTERAKSI (TANPA MERUBAH DATA) --- */
+
+/* 1. Efek Produk (Naik & Bayangan) */
+.product-card {
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+    cursor: pointer;
+}
+
+.product-card:hover {
+    transform: translateY(-8px); /* Kartu naik sedikit */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1); /* Bayangan halus */
+    border-color: var(--tk-green); /* Border jadi hijau */
+}
+
+/* 2. Efek Pill Kategori (Warna & Klik) */
+.cat-pill {
+    transition: all 0.2s ease;
+}
+
+.cat-pill:hover {
+    border-color: var(--tk-green);
+    color: var(--tk-green);
+    background: #f0fdf2; /* Hijau sangat muda */
+}
+
+.cat-pill:active {
+    transform: scale(0.95); /* Efek membal pas di-klik */
+}
+
+/* 3. Efek Tombol Beli (Warna & Tekan) */
+.btn-buy-now {
+    transition: background 0.2s ease, transform 0.1s active;
+}
+
+.btn-buy-now:hover {
+    background: #028a0b; /* Hijau lebih gelap */
+    filter: brightness(1.1);
+}
+
+.btn-buy-now:active {
+    transform: scale(0.97); /* Mengecil dikit pas ditekan */
+}
+
+/* 4. Efek Navigasi (Hover Opacity) */
+.nav-right a, .logo a {
+    transition: opacity 0.2s ease;
+}
+
+.nav-right a:hover {
+    opacity: 0.7;
+}
+
+/* 5. Animasi Badge Keranjang (Goyang dikit) */
+@keyframes cartBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+.nav-cart:hover .cart-badge {
+    animation: cartBounce 0.5s ease infinite;
+}
+
+/* --- PERBAIKAN FOTO PRODUK (BAGIAN YANG DIUBAH) --- */
+.product-img-wrapper img {
+    /* Gua gedein ke 95% biar padat di kotak */
+    width: 95%; 
+    height: 95%;
+    object-fit: contain; /* Tetap contain biar ga gepeng */
+    padding: 5px; /* Kurangi padding biar makin besar */
+    display: block;
+}
+
+.product-img-wrapper {
+    height: 200px; /* Gua naikin tingginya dikit biar lebih lega */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff; /* Pakai putih biar nyatu sama background foto iPhone lu */
+    border-bottom: 1px solid var(--tk-border);
+}
+
+/* --- NEW PROMO STYLES --- */
+.banner-text-wrapper {
+    position: relative;
+    z-index: 2;
+}
+
+/* 1. Perbaiki Teks "Nantikan" (Bikin Lebih Elegan) */
+.banner-sub {
+    font-size: 14px; /* Kecilin biar gak saingan ama judul */
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px; /* Kasih jarak antar huruf biar kerasa mewah */
+    margin-bottom: -5px; /* Rapetin ke teks bawahnya */
+    color: rgba(255, 255, 255, 0.9);
+    z-index: 2;
+}
+
+/* 1. Teks Semangat & Ramadan dibuat identik gerakannya */
+.banner-title-big, 
+.text-ramadan {
+    display: inline-block; /* Wajib agar efek scale bekerja */
+    animation: pulseText 2s infinite ease-in-out; /* Durasi 2 detik yang sama */
+}
+
+.banner-title-big {
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 0.9;
+    margin: 0;
+    letter-spacing: -1.5px;
+    text-shadow: 2px 4px 10px rgba(0, 0, 0, 0.2);
+    z-index: 2;
+}
+
+.text-ramadan {
+    color: #fff100 !important;
+    display: block; /* Ramadan tetap di baris baru */
+    font-size: 52px; 
+    margin-top: 2px;
+    font-weight: 900;
+    text-shadow: 
+        3px 3px 0px #028a0b, 
+        0px 10px 20px rgba(0, 0, 0, 0.3); 
+}
+
+/* 2. Definisi Animasi Pulse */
+@keyframes pulseText {
+    0%, 100% { 
+        transform: scale(1); 
+        filter: brightness(1); 
+    }
+    50% { 
+        transform: scale(1.03); /* Membesar tipis barengan */
+        filter: brightness(1.1); 
+    }
+}
+
+.date-badge {
+    background: #ef144a;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 12px;
+    display: inline-block;
+    margin-top: 10px;
+}
+
+/* Styling Maskot biar di pojok kanan bawah */
+.banner-maskot {
+    position: absolute;
+    right: 0;
+    bottom: -10px;
+    width: 40%;
+    z-index: 1;
+    filter: drop-shadow(-10px 5px 15px rgba(0,0,0,0.2));
+}
+
+/* --- JARAK JUDUL SECTION --- */
+
+/* Cari baris paling akhir di style.css dan paste ini */
+.section-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--tk-text);
+    /* Memberi jarak 40px dari kategori dan 20px ke produk di bawahnya */
+    margin: 40px 0 20px 0; 
+    display: block;
+    padding: 0 5px;
+}
+
+/* ============================================================
+   FITUR KERANJANG & QUANTITY (UPDATE TERBARU)
+   ============================================================ */
+
+/* 1. Container Jumlah (Quantity Selector) */
+.qty-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--tk-bg-gray);
+    border-radius: 8px;
+    padding: 4px 8px;
+    margin: 12px 0 5px 0;
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
+}
+
+/* Munculin border pas kartu di-hover */
+.product-card:hover .qty-container {
+    border-color: var(--tk-border);
+}
+
+.qty-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: white;
+    color: var(--tk-green);
+    border-radius: 4px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.qty-btn:hover {
+    background: var(--tk-green);
+    color: white;
+}
+
+.qty-input {
+    width: 40px;
+    text-align: center;
+    border: none;
+    background: transparent;
+    font-weight: 700;
+    font-size: 14px;
+    outline: none;
+}
+
+/* 2. Grouping Tombol Beli & Keranjang */
+.p-action-group {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.btn-cart-icon {
+    flex: 1;
+    background: white;
+    border: 1px solid var(--tk-green);
+    color: var(--tk-green);
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-cart-icon:hover {
+    background: #f0fdf2;
+    transform: scale(1.05);
+}
+
+/* Override gaya tombol Beli lama agar sinkron */
+.product-card .btn-buy-now {
+    flex: 3;
+    margin-top: 0 !important; 
+    height: 40px;
+    background: var(--tk-green);
+    font-size: 14px;
+}

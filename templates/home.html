@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    /* Styling tambahan agar tampilan kategori lebih hidup */
+    .cat-pill { 
+        cursor: pointer; 
+        transition: all 0.2s ease; 
+        border: 1px solid #eee;
+    }
+    .cat-pill:hover { 
+        background-color: #e5f9f6; 
+        border-color: #03ac0e;
+        transform: translateY(-2px);
+    }
+    .cat-pill.active {
+        background-color: #03ac0e;
+        color: white;
+        border-color: #03ac0e;
+    }
+</style>
+
+<div class="hero-section">
+    <div class="banner-main">
+        <div class="banner-text-wrapper">
+            <p class="banner-sub">Nantikan</p>
+            <h2 class="banner-title-big">
+                Semangat <span class="text-ramadan">Ramadhan 2026!</span>
+            </h2>
+        <div class="date-badge">MULAI 18 FEBRUARI</div>
+    </div>
+</div>
+
+    <div class="topup-widget">
+        <p class="widget-title">Top Up & Tagihan</p>
+        <div class="widget-tabs">
+            <span id="tab-pulsa" class="active" onclick="gantiTab('pulsa')">Pulsa</span>
+            <span id="tab-paket" onclick="gantiTab('paket')">Paket Data</span>
+            <span id="tab-listrik" onclick="gantiTab('listrik')">Listrik PLN</span>
+        </div>
+        <div class="widget-input-area">
+            <div class="input-group">
+                <label id="label-topup">Nomor Telepon</label>
+                <input type="text" id="input-topup" placeholder="Contoh: 08123456789">
+            </div>
+            <button class="btn-buy-widget">Beli</button>
+        </div>
+    </div>
+</div>
+
+<div class="category-strip">
+    <div class="cat-pill" onclick="filterKategori('all')">✨ <span>Semua</span></div>
+    <div class="cat-pill" onclick="filterKategori('handphone')">📱 <span>Handphone</span></div>
+    <div class="cat-pill" onclick="filterKategori('elektronik')">🔌 <span>Elektronik</span></div>
+    <div class="cat-pill" onclick="filterKategori('rumah')">🏠 <span>Rumah</span></div>
+    <div class="cat-pill" onclick="filterKategori('kecantikan')">🧴 <span>Kecantikan</span></div>
+    <div class="cat-pill" onclick="filterKategori('gaming')">🎮 <span>Gaming</span></div>
+    <div class="cat-pill" onclick="filterKategori('fashion')">👕 <span>Fashion</span></div>
+    <div class="cat-pill" onclick="filterKategori('food')">🥪 <span>Food</span></div>
+    <div class="cat-pill" onclick="filterKategori('perkakas')">🔧 <span>Perkakas</span></div>
+</div>
+
+<div class="section-header-flex">
+    <h3 class="section-title">For You</h3>
+</div>
+
+<div class="product-grid">
+    {% for p in products %}
+<div class="product-card" data-category="{{ p.cat | lower }}">
+    <div class="product-img-wrapper">
+        <img src="{{ url_for('static', filename='img/' + p.img) }}" alt="{{ p.name }}" class="p-img-fluid">
+    </div>
+    
+    <div class="p-info">
+        <div class="p-name-container">
+            <p class="p-name">{{ p.name }}</p>
+        </div>
+        <p class="p-price">Rp {{ "{:,.0f}".format(p.price) }}</p>
+        
+        <div class="p-meta">
+            <span class="star-icon">⭐</span>
+            <span class="rating-text">{{ p.rating }} | 100+ terjual</span>
+        </div>
+        
+        <div class="p-location">
+            <span class="loc-text">Jakarta Pusat</span>
+        </div>
+
+        <div class="qty-container">
+            <button class="qty-btn" onclick="ubahAngka(this, -1)">-</button>
+            <input type="number" class="qty-input" value="1" min="1" readonly>
+            <button class="qty-btn" onclick="ubahAngka(this, 1)">+</button>
+        </div>
+
+        <div class="p-action-group">
+            <button class="btn-cart-icon" title="Tambah ke Keranjang" 
+                    onclick="tambahKeKeranjang({{p.id}}, '{{p.name}}', {{p.price}}, '{{p.img}}')"> 
+                🛒 
+            </button>
+            <button class="btn-buy-now" 
+                     onclick="beliLangsung({{p.id}}, '{{p.name}}', {{p.price}}, '{{p.img}}')">
+                Beli
+            </button>
+        </div>
+    </div>
+</div>
+{% endfor %}
+</div>
+
+<script>
+// 1. Logika Filter Produk Berdasarkan Kategori
+function filterKategori(kategori) {
+    const semuaProduk = document.querySelectorAll('.product-card');
+    const target = kategori.toLowerCase().trim();
+
+    semuaProduk.forEach(produk => {
+        const catProduk = produk.getAttribute('data-category');
+        
+        // Cek jika kategori cocok atau pilih 'all'
+        if (target === 'all' || catProduk.includes(target)) {
+            produk.style.display = 'block';
+        } else {
+            produk.style.display = 'none';
+        }
+    });
+
+    // Beri efek visual pada tombol yang aktif
+    const pills = document.querySelectorAll('.cat-pill');
+    pills.forEach(p => p.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+}
+
+// 2. Logika Tab Widget Top Up
+function gantiTab(type) {
+    const tabs = document.querySelectorAll('.widget-tabs span');
+    const label = document.getElementById('label-topup');
+    const input = document.getElementById('input-topup');
+    const targetTab = document.getElementById('tab-' + type);
+
+    tabs.forEach(t => t.classList.remove('active'));
+    targetTab.classList.add('active');
+
+    if (type === 'pulsa') {
+        label.innerText = 'Nomor Telepon';
+        input.placeholder = 'Contoh: 08123456789';
+    } else if (type === 'paket') {
+        label.innerText = 'Nomor Telepon (Data)';
+        input.placeholder = 'Masukkan nomor HP Anda';
+    } else if (type === 'listrik') {
+        label.innerText = 'Nomor Meter / ID Pelanggan';
+        input.placeholder = 'Contoh: 12345678901';
+    }
+    input.value = '';
+}
+
+// --- FUNGSI TAMBAHAN ---
+
+// 1. Logika tombol +/- (Quantity)
+function ubahAngka(btn, change) {
+    const container = btn.closest('.qty-container');
+    const input = container.querySelector('.qty-input');
+    let val = parseInt(input.value) + change;
+    if (val < 1) val = 1; 
+    input.value = val;
+}
+
+// 2. Fungsi Beli Langsung (Simpan + Pindah Halaman)
+function beliLangsung(id, nama, harga, gambar) {
+    // Jalankan fungsi tambah ke keranjang dulu agar datanya tercatat
+    tambahKeKeranjang(id, nama, harga, gambar);
+    
+    // Langsung arahkan ke halaman checkout
+    window.location.href = "/checkout";
+}
+
+// 3. Fungsi Tambah Ke Keranjang (Membaca data dari kartu produk)
+function tambahKeKeranjang(id, nama, harga, gambar) {
+    let keranjang = JSON.parse(localStorage.getItem('klikmart_cart')) || [];
+    
+    // Mencari quantity dari input di dalam kartu produk yang diklik
+    const card = event.currentTarget.closest('.product-card');
+    const inputQty = card.querySelector('.qty-input');
+    const jumlahBaru = inputQty ? parseInt(inputQty.value) : 1;
+
+    let itemAda = keranjang.find(item => item.id === id);
+
+    if (itemAda) {
+        itemAda.jumlah += jumlahBaru;
+    } else {
+        keranjang.push({ 
+            id: id, nama: nama, harga: harga, gambar: gambar, jumlah: jumlahBaru 
+        });
+    }
+
+    localStorage.setItem('klikmart_cart', JSON.stringify(keranjang));
+    
+    // Update badge di header (fungsi ini ada di base.html)
+    if (typeof updateBadge === 'function') updateBadge();
+}
+</script>
+
+{% endblock %}
